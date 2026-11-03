@@ -40,8 +40,11 @@ import type {
   IUpdateIdentityReq,
   IUpdateIdentityRes,
   IResetUserPasswordRes,
+  ISaveUserCardReq,
   IUpdateUserReq,
-  IUpdateUserRes
+  IUpdateUserRes,
+  IUserCard,
+  IUserWallet
 } from "@/types/api/user"
 import config from "@/config/env"
 import { ajax } from "@/utils/request"
@@ -137,6 +140,55 @@ export function reviewIdentityApi(data: IReviewIdentityReq) {
   return ajax<IReviewIdentityRes>({
     method: "POST",
     url: `${config.baseAPI}/admin/user/v1/identity/review`,
+    data
+  })
+}
+
+export function getUserWalletApi(userId: string) {
+  return ajax<IUserWallet>({
+    method: "GET",
+    url: `${config.baseAPI}/admin/user/v1/wallet`,
+    params: { userId }
+  })
+}
+
+/** amount 单位分，正数加款，负数减款 */
+export function adjustUserWalletApi(data: { userId: string, amount: number, remark: string }) {
+  return ajax<{ orderId: string, balance: number, frozen: number }>({
+    method: "POST",
+    url: `${config.baseAPI}/admin/user/v1/wallet/balance`,
+    data
+  })
+}
+
+export function setUserWalletStatusApi(data: { userId: string, frozen: boolean, remark?: string }) {
+  return ajax<{ status: number }>({
+    method: "POST",
+    url: `${config.baseAPI}/admin/user/v1/wallet/status`,
+    data
+  })
+}
+
+export function getUserCardsApi(userId: string) {
+  return ajax<{ list: IUserCard[] }>({
+    method: "GET",
+    url: `${config.baseAPI}/admin/user/v1/cards`,
+    params: { userId }
+  })
+}
+
+export function saveUserCardApi(data: ISaveUserCardReq) {
+  return ajax<{ cardId: string, last4: string }>({
+    method: "POST",
+    url: `${config.baseAPI}/admin/user/v1/cards/save`,
+    data
+  })
+}
+
+export function unbindUserCardApi(data: { userId: string, cardId: string }) {
+  return ajax<void>({
+    method: "POST",
+    url: `${config.baseAPI}/admin/user/v1/cards/unbind`,
     data
   })
 }

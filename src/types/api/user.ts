@@ -224,6 +224,44 @@ export interface IUpdateIdentityReq {
 // 修改实名信息响应
 export interface IUpdateIdentityRes {}
 
+export interface IUserCard {
+  cardId: string
+  bankName: string
+  /** 1 储蓄卡 2 信用卡 */
+  cardType: number
+  last4: string
+  holderName: string
+  /** 1 使用中 2 已解绑 */
+  status: number
+  createdAt: string
+}
+
+export interface ISaveUserCardReq {
+  userId: string
+  cardId?: string
+  holderName: string
+  cardNo?: string
+  bankName: string
+  cardType?: number
+}
+
+export interface IUserWalletAccount {
+  accountId: string
+  /** 可用余额，分 */
+  balance: number
+  /** 提现处理中冻结的金额，分 */
+  frozen: number
+  currency: string
+  pwdSet: boolean
+  /** 1 正常 2 冻结 */
+  status: number
+}
+
+export interface IUserWallet {
+  account: IUserWalletAccount
+  cards: IUserCard[]
+}
+
 // 实名认证状态枚举
 export enum IdentityStatus {
   NONE = 0, // 未提交

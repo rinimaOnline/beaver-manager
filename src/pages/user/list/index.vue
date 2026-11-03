@@ -257,6 +257,7 @@
                     <el-dropdown-menu>
                       <el-dropdown-item command="resetPassword">重置登录密码</el-dropdown-item>
                       <el-dropdown-item command="resetPayPassword">重置交易密码</el-dropdown-item>
+                      <el-dropdown-item command="wallet">钱包</el-dropdown-item>
                       <el-dropdown-item command="delete" divided>
                         <span class="row-actions__danger">删除</span>
                       </el-dropdown-item>
@@ -505,6 +506,8 @@
       </template>
     </el-dialog>
 
+    <UserWalletDialog v-model="showWalletDialog" :user="walletUser" />
+
     <!-- 实名资料：证件影像和活体帧不进表格，缩略图会把行拉高，一页十几个人还要同时拉几十张图 -->
     <el-dialog v-model="showIdentityDialog" title="实名资料" width="720px">
       <template v-if="identityRow">
@@ -560,10 +563,11 @@ import {
   updateUserApi
 } from "@/api/user"
 import IdentityEditForm from "@/pages/user/components/identityEditForm.vue"
+import UserWalletDialog from "@/pages/user/components/userWalletDialog.vue"
 import { emptyIdentityEdit, identityEditFilled, identityEditFrom, identityGallery, identityGalleryUrls, idTypeLabel } from "@/utils/identity"
 
 export default defineComponent({
-  components: { IdentityEditForm },
+  components: { IdentityEditForm, UserWalletDialog },
   setup() {
     const router = useRouter()
     const route = useRoute()
@@ -593,6 +597,8 @@ export default defineComponent({
     const showCreateDialog = ref(false)
     const showPasswordDialog = ref(false)
     const showPayPasswordDialog = ref(false)
+    const showWalletDialog = ref(false)
+    const walletUser = ref<IUserInfo>({} as IUserInfo)
     const isEdit = ref(false)
 
     // 用户表单
@@ -895,6 +901,11 @@ export default defineComponent({
       showPayPasswordDialog.value = true
     }
 
+    const openWallet = (row: IUserInfo) => {
+      walletUser.value = row
+      showWalletDialog.value = true
+    }
+
     const handleRowCommand = (command: string, row: IUserInfo) => {
       if (command === "resetPassword") {
         handleResetPassword(row)
@@ -902,6 +913,10 @@ export default defineComponent({
       }
       if (command === "resetPayPassword") {
         handleResetPayPassword(row)
+        return
+      }
+      if (command === "wallet") {
+        openWallet(row)
         return
       }
       if (command === "delete") {
@@ -1114,6 +1129,8 @@ export default defineComponent({
       showCreateDialog,
       showPasswordDialog,
       showPayPasswordDialog,
+      showWalletDialog,
+      walletUser,
       isEdit,
       userForm,
       identityForm,
@@ -1316,5 +1333,6 @@ export default defineComponent({
     color: var(--el-color-danger);
   }
 }
+
 
 </style>
