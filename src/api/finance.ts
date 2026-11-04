@@ -33,6 +33,7 @@ import type {
   IPayoutOrderQuery,
   ITestPayoutReq,
   IWalletConfigItem,
+  IWithdrawDetail,
   IWithdrawOrdersRes
 } from "@/types/api/finance"
 import config from "@/config/env"
@@ -161,7 +162,7 @@ export function saveWalletConfigApi(data: { items: IWalletConfigItem[] }) {
 }
 
 /** 提现审核列表。status：1 待审核 / 5 打款中 / 2 已通过；列表不回完整卡号 */
-export function getWithdrawOrdersApi(params: { status?: number, page?: number, limit?: number }) {
+export function getWithdrawOrdersApi(params: { status?: number, keyword?: string, page?: number, limit?: number }) {
   return ajax<IWithdrawOrdersRes>({
     method: "GET",
     url: `${config.baseAPI}/admin/wallet/v1/withdraw/orders`,
@@ -169,8 +170,17 @@ export function getWithdrawOrdersApi(params: { status?: number, page?: number, l
   })
 }
 
+/** 单笔提现详情。含明文卡号、实名证件、代付单和审核记录 */
+export function getWithdrawDetailApi(orderId: string) {
+  return ajax<IWithdrawDetail>({
+    method: "GET",
+    url: `${config.baseAPI}/admin/wallet/v1/withdraw/detail`,
+    params: { orderId }
+  })
+}
+
 /** 导出当前筛选下的提现单，含解密后的完整卡号，供财务线下打款 */
-export function exportWithdrawOrdersApi(params: { status?: number }) {
+export function exportWithdrawOrdersApi(params: { status?: number, keyword?: string }) {
   return ajax<IWithdrawOrdersRes>({
     method: "GET",
     url: `${config.baseAPI}/admin/wallet/v1/withdraw/export`,

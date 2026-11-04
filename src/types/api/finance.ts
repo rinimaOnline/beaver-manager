@@ -285,7 +285,7 @@ export interface IWalletConfigItem {
   isDefault?: boolean
 }
 
-/** 提现审核行。cardNo 只在导出接口回明文，列表只有尾号 */
+/** 提现审核行。cardNo 只在导出和详情接口回明文，列表只有尾号 */
 export interface IWithdrawOrderItem {
   orderId: string
   userId: string
@@ -303,6 +303,67 @@ export interface IWithdrawOrderItem {
   reviewedBy: string
   reviewedAt: string
   failReason: string
+}
+
+/** 详情里的申请人。账号和实名来自用户库，余额来自钱包 */
+export interface IWithdrawUserBrief {
+  userFound: boolean
+  nickName: string
+  phone: string
+  email: string
+  weliaoId: string
+  userStatus: number
+  identityFound: boolean
+  realName: string
+  idType: number
+  idNumber: string
+  identityStatus: number
+  accountFound: boolean
+  balance: number
+  frozen: number
+  accountStatus: number
+}
+
+/** 这笔提现对应的代付单。hasPayout 为 false 时其余字段为空 */
+export interface IWithdrawPayoutBrief {
+  hasPayout: boolean
+  orderNo: string
+  channelCode: string
+  amount: number
+  fee: number
+  realAmount: number
+  status: number
+  tradeNo: string
+  errorMsg: string
+  payTime: string
+  remark: string
+  createdAt: string
+}
+
+/** 后台对这笔单的操作记录 */
+export interface IWithdrawOpItem {
+  adminId: string
+  opType: number
+  amount: number
+  beforeStatus: number
+  afterStatus: number
+  remark: string
+  createdAt: string
+}
+
+/** 提现详情。列表不带的卡号、证件、代付和审核备注都在这里 */
+export interface IWithdrawDetail extends IWithdrawOrderItem {
+  currency: string
+  channel: string
+  channelExtra: string
+  cardId: string
+  cardStatus: number
+  cardFound: boolean
+  updatedAt: string
+  clientToken: string
+  user: IWithdrawUserBrief
+  payout: IWithdrawPayoutBrief
+  ops: IWithdrawOpItem[]
 }
 
 export interface IWithdrawOrdersRes {
