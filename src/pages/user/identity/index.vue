@@ -24,7 +24,7 @@
     <div class="user-identity__header">
       <div>
         <h2 class="user-identity__title">实名审核</h2>
-        <p class="user-identity__hint">没有接三方核验，每一条实名都要人工审核：核对姓名、证件号、证件影像与活体采集帧一致后再通过</p>
+        <p class="user-identity__hint">没有接三方核验，每一条都要人工核对姓名、证件号、证件影像和活体帧。已通过、已驳回都可以改判。驳回后用户不能自己再交，要放行只能在这里改成通过。</p>
       </div>
       <el-button
         type="success"
@@ -93,21 +93,31 @@
         </template>
       </el-table-column>
       <el-table-column prop="submitTime" label="提交时间" width="180" />
-      <el-table-column label="操作" width="280" fixed="right">
+      <el-table-column label="操作" width="320" fixed="right">
         <template #default="{ row }">
           <el-popconfirm
-            v-if="row.status === IdentityStatus.PENDING"
-            :title="`确认通过「${row.realName || row.nickName}」的实名？通过后不能从后台撤销`"
+            v-if="row.status === IdentityStatus.PENDING || row.status === IdentityStatus.REJECTED"
+            :title="approveTitle(row)"
             confirm-button-text="通过"
             cancel-button-text="取消"
-            width="260"
+            width="280"
             @confirm="quickApprove(row)"
           >
             <template #reference>
-              <el-button link type="success" :loading="approvingId === row.userId">通过</el-button>
+              <el-button link type="success" :loading="approvingId === row.userId">
+                {{ row.status === IdentityStatus.REJECTED ? "改为通过" : "通过" }}
+              </el-button>
             </template>
           </el-popconfirm>
-          <el-button v-if="row.status === IdentityStatus.PENDING" link type="primary" @click="openReview(row)">审核</el-button>
+          <el-button v-if="row.status === IdentityStatus.APPROVED" link type="danger" @click="openReview(row)">改为驳回</el-button>
+          <el-button
+            v-if="row.status === IdentityStatus.PENDING || row.status === IdentityStatus.REJECTED"
+            link
+            type="primary"
+            @click="openReview(row)"
+          >
+            {{ row.status === IdentityStatus.PENDING ? "审核" : "改判" }}
+          </el-button>
           <el-button link type="primary" @click="openEdit(row)">修改</el-button>
           <el-button link @click="openDetail(row)">详情</el-button>
         </template>
@@ -148,11 +158,14 @@
       </template>
       <template #footer>
         <el-button @click="detailVisible = false">关闭</el-button>
+        <el-button v-if="current && canRejudge(current)" type="warning" @click="openReviewFromDetail">
+          {{ current.status === IdentityStatus.APPROVED ? "改为驳回" : current.status === IdentityStatus.PENDING ? "审核" : "改判" }}
+        </el-button>
         <el-button type="primary" @click="openEditFromDetail">修改</el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="reviewVisible" title="审核实名认证" width="480px">
+    <el-dialog v-model="reviewVisible" :title="reviewTitle" width="480px">
       <el-form ref="reviewFormRef" :model="reviewForm" :rules="reviewRules" label-width="90px">
         <el-form-item label="审核结果" prop="status">
           <el-radio-group v-model="reviewForm.status">
@@ -162,6 +175,7 @@
         </el-form-item>
         <el-form-item v-if="reviewForm.status === 3" label="驳回原因" prop="rejectReason">
           <el-input v-model="reviewForm.rejectReason" type="textarea" :rows="3" placeholder="会展示给用户，请写清楚哪里不符合" />
+          <div class="reject-final-hint">驳回后用户不能自己再提交。需要放行时，在本页把这条改回通过。</div>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -313,15 +327,41 @@ export default defineComponent({
       ElMessage.error(res.msg || "修改失败")
     }
 
+    const canRejudge = (row: IIdentityInfo) =>
+      row.status === IdentityStatus.PENDING
+      || row.status === IdentityStatus.APPROVED
+      || row.status === IdentityStatus.REJECTED
+
+    const reviewTitle = computed(() =>
+      current.value && current.value.status !== IdentityStatus.PENDING ? "改判实名认证" : "审核实名认证"
+    )
+
+    const approveTitle = (row: IIdentityInfo) => {
+      const name = row.realName || row.nickName
+      if (row.status === IdentityStatus.REJECTED) {
+        return `确认把「${name}」从驳回改为通过？`
+      }
+      return `确认通过「${name}」的实名？`
+    }
+
     const openReview = (row: IIdentityInfo) => {
-      if (row.status !== IdentityStatus.PENDING) {
-        ElMessage.warning("该记录不是待审核状态")
+      if (!canRejudge(row)) {
+        ElMessage.warning("该记录不能改判")
         return
       }
       current.value = row
-      reviewForm.status = IdentityStatus.APPROVED
-      reviewForm.rejectReason = ""
+      reviewForm.status = row.status === IdentityStatus.APPROVED
+        ? IdentityStatus.REJECTED
+        : IdentityStatus.APPROVED
+      reviewForm.rejectReason = row.status === IdentityStatus.REJECTED ? row.rejectReason : ""
       reviewVisible.value = true
+    }
+
+    const openReviewFromDetail = () => {
+      if (!current.value) return
+      const row = current.value
+      detailVisible.value = false
+      openReview(row)
     }
 
     const pendingCount = computed(() =>
@@ -354,8 +394,8 @@ export default defineComponent({
     }
 
     const quickApprove = async (row: IIdentityInfo) => {
-      if (row.status !== IdentityStatus.PENDING) {
-        ElMessage.warning("该记录不是待审核状态")
+      if (row.status !== IdentityStatus.PENDING && row.status !== IdentityStatus.REJECTED) {
+        ElMessage.warning("该记录已经是通过状态")
         return
       }
       approvingId.value = row.userId
@@ -374,7 +414,7 @@ export default defineComponent({
       }
       try {
         await ElMessageBox.confirm(
-          `确认通过本页 ${pending.length} 条待审实名？通过后不能从后台撤销。`,
+          `确认通过本页 ${pending.length} 条待审实名？`,
           "一键通过",
           { type: "warning", confirmButtonText: "全部通过", cancelButtonText: "取消" }
         )
@@ -423,7 +463,8 @@ export default defineComponent({
       reviewFormRef, reviewForm, reviewRules, searchForm, pagination,
       editFormRef, editForm, editRules, editSubmitting,
       statusLabel, statusTag, idTypeLabel, galleryOf, thumbsOf,
-      handleSearch, handleReset, onPageChange, openDetail, openEdit, openEditFromDetail, openReview, quickApprove, batchApprove, submitReview, submitEdit, goUser
+      canRejudge, reviewTitle, approveTitle,
+      handleSearch, handleReset, onPageChange, openDetail, openEdit, openEditFromDetail, openReview, openReviewFromDetail, quickApprove, batchApprove, submitReview, submitEdit, goUser
     }
   }
 })
@@ -480,5 +521,11 @@ export default defineComponent({
     .el-image { width: 200px; height: 130px; border: 1px solid #ebeef5; border-radius: 4px; }
   }
 
+}
+.reject-final-hint {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #e6a23c;
 }
 </style>
