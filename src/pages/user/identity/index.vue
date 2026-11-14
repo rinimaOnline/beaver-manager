@@ -38,7 +38,7 @@
 
     <el-form :inline="true" class="user-identity__form">
       <el-form-item label="关键词">
-        <el-input v-model="searchForm.keyword" placeholder="微聊号/用户ID/姓名/证件号" clearable style="width: 200px" />
+        <el-input v-model="searchForm.keyword" placeholder="微聊号/用户ID/姓名/证件号/手机号" clearable style="width: 260px" />
       </el-form-item>
       <el-form-item label="状态">
         <el-select v-model="searchForm.status" style="width: 130px">
