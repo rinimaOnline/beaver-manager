@@ -25,6 +25,7 @@
           <el-radio-button :value="1">待审核</el-radio-button>
           <el-radio-button :value="5">打款中</el-radio-button>
           <el-radio-button :value="2">已通过</el-radio-button>
+          <el-radio-button :value="3">已驳回</el-radio-button>
         </el-radio-group>
       </el-form-item>
       <el-form-item label="搜索">
@@ -72,7 +73,13 @@
       <el-table-column v-if="statusFilter === 5" label="审核通过时间" width="170">
         <template #default="{ row }">{{ formatTime(row.reviewedAt) }}</template>
       </el-table-column>
-      <el-table-column label="操作" width="300" fixed="right">
+      <el-table-column v-if="statusFilter === 3" label="驳回时间" width="170">
+        <template #default="{ row }">{{ formatTime(row.reviewedAt) }}</template>
+      </el-table-column>
+      <el-table-column v-if="statusFilter === 3" label="驳回原因" min-width="220" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.failReason || "—" }}</template>
+      </el-table-column>
+      <el-table-column label="操作" :width="statusFilter === 1 || statusFilter === 5 ? 300 : 100" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="openDetail(row)">详情</el-button>
           <template v-if="row.status === 1">

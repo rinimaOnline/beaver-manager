@@ -161,7 +161,7 @@ export function saveWalletConfigApi(data: { items: IWalletConfigItem[] }) {
   })
 }
 
-/** 提现审核列表。status：1 待审核 / 5 打款中 / 2 已通过；列表不回完整卡号 */
+/** 提现审核列表。status：1 待审核 / 5 打款中 / 2 已通过 / 3 已驳回；列表不回完整卡号 */
 export function getWithdrawOrdersApi(params: { status?: number, keyword?: string, page?: number, limit?: number }) {
   return ajax<IWithdrawOrdersRes>({
     method: "GET",
