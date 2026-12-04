@@ -310,7 +310,7 @@ const TRIGGER_HINTS: Record<number, string> = {
 const AUDIENCE_HINTS: Record<number, string> = {
   [ANNOUNCEMENT_AUDIENCE.ALL]: "所有登录用户都会收到。",
   [ANNOUNCEMENT_AUDIENCE.UNVERIFIED]:
-    "只发给没提交过实名、或实名被驳回的用户；待审中的不打扰。实名入口只在手机上，所以这类公告桌面端不弹。"
+    "只发给还没提交过实名的用户；待审和已驳回的不打扰（驳回后不能再交）。实名入口只在手机上，所以这类公告桌面端不弹。"
 }
 
 const TYPE_TAGS: Record<number, "primary" | "success" | "warning"> = {
