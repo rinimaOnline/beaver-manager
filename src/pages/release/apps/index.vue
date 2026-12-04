@@ -148,16 +148,16 @@
         <el-form-item label="版本号" prop="version">
           <el-input v-model="versionForm.version" placeholder="如：1.0.0" />
         </el-form-item>
-        <el-form-item v-if="isIOSArch" label="发布方式">
-          <el-radio-group v-model="iosSource" @change="handleIosSourceChange">
-            <el-radio value="ipa">上传企业签 IPA</el-radio>
+        <el-form-item v-if="allowsExternalUrl" label="发布方式">
+          <el-radio-group v-model="packageSource" @change="handleSourceChange">
+            <el-radio value="file">{{ isIOSArch ? '上传企业签 IPA' : '上传安装包' }}</el-radio>
             <el-radio value="url">填写外部地址</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item v-if="isIOSArch && iosSource === 'url'" label="下载地址" prop="fileUrl">
-          <el-input v-model="versionForm.fileUrl" placeholder="https://cc.q6dd.top/RWT4" />
+        <el-form-item v-if="allowsExternalUrl && packageSource === 'url'" label="下载地址" prop="fileUrl">
+          <el-input v-model="versionForm.fileUrl" :placeholder="isIOSArch ? 'https://d221.bt329.top/9HIL' : 'https://example.com/app.apk'" />
           <div class="release-apps__form-tip">
-            官网和 App 内会直接打开这个地址，不做任何转换。
+            官网下载会直接打开这个地址，不做任何转换。
           </div>
         </el-form-item>
         <el-form-item v-else label="安装包" prop="fileUrl">
@@ -287,14 +287,17 @@ export default defineComponent({
       releaseNotes: ''
     })
     const uploading = ref(false)
-    // iOS 两种发法：企业签 IPA（服务端生成 itms-services 链接）或外部地址（App Store / 分发平台）
-    // 线上 iOS 固定走这个分发页，未签名 IPA 用户装不上。
-    const IOS_DISTRIBUTION_URL = 'https://cc.q6dd.top/RWT4'
-    const iosSource = ref<'ipa' | 'url'>('url')
+    // iOS / Android 都能填外链：服务端只存 fileUrl，官网和客户端原样打开。
+    // iOS 企业签 IPA 仍走上传（服务端生成 itms-services）；线上 iOS 默认这个分发页。
+    const IOS_DISTRIBUTION_URL = 'https://d221.bt329.top/9HIL'
+    const packageSource = ref<'file' | 'url'>('url')
     const ipaInfo = ref<IIpaInfo | null>(null)
-    const isIOSArch = computed(() =>
-      architectures.value.find(a => a.id === selectedArchId.value)?.archId === ArchTypes.IOS
+    const selectedArch = computed(() =>
+      architectures.value.find(a => a.id === selectedArchId.value)
     )
+    const isIOSArch = computed(() => selectedArch.value?.archId === ArchTypes.IOS)
+    const isAndroidArch = computed(() => selectedArch.value?.archId === ArchTypes.ANDROID)
+    const allowsExternalUrl = computed(() => isIOSArch.value || isAndroidArch.value)
 
     const appRules: FormRules = {
       name: [{ required: true, message: '请输入应用名称', trigger: 'blur' }]
@@ -441,19 +444,22 @@ export default defineComponent({
 
     const openVersionDialog = () => {
       const ios = isIOSArch.value
+      const android = isAndroidArch.value
       versionForm.value = {
         version: '',
         fileUrl: ios ? IOS_DISTRIBUTION_URL : '',
         description: '',
         releaseNotes: '',
       }
-      iosSource.value = ios ? 'url' : 'ipa'
+      packageSource.value = ios || android ? 'url' : 'file'
       ipaInfo.value = null
       versionDialogVisible.value = true
     }
 
-    const handleIosSourceChange = () => {
-      versionForm.value.fileUrl = iosSource.value === 'url' ? IOS_DISTRIBUTION_URL : ''
+    const handleSourceChange = () => {
+      versionForm.value.fileUrl = isIOSArch.value && packageSource.value === 'url'
+        ? IOS_DISTRIBUTION_URL
+        : ''
       ipaInfo.value = null
     }
 
@@ -482,7 +488,7 @@ export default defineComponent({
     const submitVersion = async () => {
       if (!versionFormRef.value || !selectedArchId.value) return
       const fileUrl = versionForm.value.fileUrl.trim()
-      const byUrl = isIOSArch.value && iosSource.value === 'url'
+      const byUrl = allowsExternalUrl.value && packageSource.value === 'url'
       if (!fileUrl) {
         ElMessage.error(byUrl ? '请填写下载地址' : '请先上传安装包')
         return
@@ -573,10 +579,11 @@ export default defineComponent({
       archForm,
       versionForm,
       uploading,
-      iosSource,
+      packageSource,
       ipaInfo,
       isIOSArch,
-      handleIosSourceChange,
+      allowsExternalUrl,
+      handleSourceChange,
       appRules,
       archRules,
       versionRules,
