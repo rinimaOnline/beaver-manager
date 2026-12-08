@@ -77,6 +77,32 @@
         <el-slider v-model="form.rolloutPercent" :max="100" show-input />
       </el-form-item>
 
+      <el-form-item label="测试版本">
+        <el-select
+          v-model="form.testVersionId"
+          placeholder="不启用白名单测试"
+          clearable
+          style="width: 100%"
+          :disabled="!versions.length"
+        >
+          <el-option
+            v-for="v in versions"
+            :key="v.versionId"
+            :label="v.version"
+            :value="v.versionId"
+          />
+        </el-select>
+      </el-form-item>
+
+      <el-form-item label="测试白名单">
+        <el-input
+          v-model="form.testUserIds"
+          type="textarea"
+          :rows="2"
+          placeholder="多个用户 ID 用逗号或换行分隔，仅白名单用户优先命中测试版本"
+        />
+      </el-form-item>
+
       <el-form-item label="最低版本">
         <el-input v-model="form.minVersion" placeholder="如 1.0.0，低于此版本强制更新" clearable />
       </el-form-item>
@@ -108,6 +134,8 @@ const defaultForm = () => ({
   stableVersionId: undefined as number | undefined,
   grayVersionId: undefined as number | undefined,
   rolloutPercent: 0,
+  testVersionId: undefined as number | undefined,
+  testUserIds: '',
   minVersion: '',
   forceUpdate: false,
   isActive: true
@@ -146,6 +174,8 @@ export default defineComponent({
           stableVersionId: policy.stableVersionId || undefined,
           grayVersionId: policy.grayVersionId || undefined,
           rolloutPercent: policy.rolloutPercent,
+          testVersionId: policy.testVersionId || undefined,
+          testUserIds: policy.testUserIds || '',
           minVersion: policy.minVersion || '',
           forceUpdate: policy.forceUpdate,
           isActive: policy.isActive
@@ -176,6 +206,8 @@ export default defineComponent({
         stableVersionId: form.value.stableVersionId,
         grayVersionId: form.value.grayVersionId,
         rolloutPercent: form.value.rolloutPercent,
+        testVersionId: form.value.testVersionId || 0,
+        testUserIds: form.value.testUserIds.trim(),
         minVersion: form.value.minVersion || undefined,
         forceUpdate: form.value.forceUpdate,
         isActive: form.value.isActive

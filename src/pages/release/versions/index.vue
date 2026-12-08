@@ -161,6 +161,28 @@
         <el-form-item label="更新日志" prop="releaseNotes">
           <el-input v-model="state.form.releaseNotes" type="textarea" :rows="4" placeholder="详细的更新日志，支持 Markdown 格式" />
         </el-form-item>
+        <el-divider content-position="left">Android 热更 / 随机包名配置（可选）</el-divider>
+        <el-form-item label="构建号">
+          <el-input-number v-model="state.form.buildNumber" :min="0" controls-position="right" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="引擎版本">
+          <el-input v-model="state.form.engineVersion" placeholder="如 flutter-3.11-arm64（匹配时走 libapp.so 热更）" />
+        </el-form-item>
+        <el-form-item label="母包名">
+          <el-input v-model="state.form.packageName" placeholder="留空默认 com.weiliao.im" />
+        </el-form-item>
+        <el-form-item label="热更包 URL">
+          <el-input v-model="state.form.patchUrl" placeholder="libapp-<ver>-<build>.so.gz 下载地址" />
+        </el-form-item>
+        <el-form-item label="热更 SHA256">
+          <el-input v-model="state.form.patchSha256" placeholder="libapp.so.gz 的 SHA-256" />
+        </el-form-item>
+        <el-form-item label="热更签名">
+          <el-input v-model="state.form.patchSignature" placeholder="Ed25519 签名（Base64 或 Hex）" />
+        </el-form-item>
+        <el-form-item label="热更大小(B)">
+          <el-input-number v-model="state.form.patchSize" :min="0" controls-position="right" style="width: 100%" />
+        </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
@@ -243,7 +265,14 @@ export default defineComponent({
         releaseDate: '',
         md5: '',
         sha256: '',
-        size: 0
+        size: 0,
+        buildNumber: 0,
+        engineVersion: '',
+        packageName: '',
+        patchUrl: '',
+        patchSha256: '',
+        patchSignature: '',
+        patchSize: 0
       },
       toDeleteVersion: null
     })
@@ -333,7 +362,14 @@ export default defineComponent({
         // 新包上传失败时就会带着上一版的校验值提交，客户端下下来一律拒装。
         md5: '',
         sha256: '',
-        size: 0
+        size: 0,
+        buildNumber: 0,
+        engineVersion: '',
+        packageName: '',
+        patchUrl: '',
+        patchSha256: '',
+        patchSignature: '',
+        patchSize: 0
       }
       state.dialogTitle = '添加版本'
       state.dialogVisible = true

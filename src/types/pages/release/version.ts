@@ -35,6 +35,13 @@ export interface IVersionForm {
   md5: string
   sha256: string
   size: number
+  buildNumber?: number
+  engineVersion?: string
+  packageName?: string
+  patchUrl?: string
+  patchSha256?: string
+  patchSignature?: string
+  patchSize?: number
 }
 
 export interface IVersionState {

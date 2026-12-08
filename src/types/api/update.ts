@@ -110,6 +110,20 @@ export interface IAddVersionReq {
   bundleId?: string
   /** 仅 iOS 企业签 IPA：安装弹窗里显示的应用名 */
   bundleName?: string
+  /** Android 构建号（versionCode） */
+  buildNumber?: number
+  /** Flutter 引擎版本（第一层热更匹配） */
+  engineVersion?: string
+  /** 母包名（默认 com.weiliao.im） */
+  packageName?: string
+  /** 第一层热更 libapp.so.gz 下载地址 */
+  patchUrl?: string
+  /** 第一层热更 libapp.so.gz SHA-256 */
+  patchSha256?: string
+  /** 第一层热更 libapp.so.gz Ed25519 签名（Base64/Hex） */
+  patchSignature?: string
+  /** 第一层热更 libapp.so.gz 字节数 */
+  patchSize?: number
 }
 
 export interface IAddVersionRes {
@@ -124,6 +138,13 @@ export interface IVersionInfo {
   description: string
   releaseNotes: string
   releaseDate: string
+  buildNumber?: number
+  engineVersion?: string
+  packageName?: string
+  patchUrl?: string
+  patchSha256?: string
+  patchSignature?: string
+  patchSize?: number
   createdAt: string
   updatedAt: string
 }
@@ -150,6 +171,8 @@ export interface IUpsertReleasePolicyReq {
   minVersion?: string
   forceUpdate?: boolean
   isActive?: boolean
+  testVersionId?: number
+  testUserIds?: string
 }
 
 export interface IUpsertReleasePolicyRes {
@@ -168,6 +191,9 @@ export interface IReleasePolicyItem {
   isActive: boolean
   stableVersion: string
   grayVersion: string
+  testVersionId?: number
+  testVersion?: string
+  testUserIds?: string
   createdAt: string
   updatedAt: string
 }
